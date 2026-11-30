@@ -1,0 +1,9 @@
+{
+  "name": "pz55-campus-feed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ПЗ 55: GET-запросы и отображение данных",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
