@@ -2,6 +2,9 @@ const list = document.querySelector("#list");
 const status = document.querySelector("#status");
 const count = document.querySelector("#count");
 const reload = document.querySelector("#reload");
+const important = document.querySelector("#important");
+let items = [];
+
 function makeCard(item) {
   const card = document.createElement("article");
   card.className = "item";
@@ -25,19 +28,45 @@ async function loadAnnouncements() {
   status.textContent = "Загрузка объявлений…";
   status.classList.remove("error");
   reload.disabled = true;
+  important.disabled = true;
+  count.textContent = "0";
   list.replaceChildren();
   try {
     // TODO 1: отправьте GET-запрос на /api/announcements с помощью fetch.
+    const response = await fetch("/api/announcements");
     // TODO 2: проверьте response.ok; при ошибке выбросьте Error.
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
     // TODO 3: получите JSON и извлеките массив items.
-    // TODO 4: создайте карточки через makeCard и добавьте их в list.
-    // TODO 5: обновите count и status (учтите пустой массив).
+    const data = await response.json();
+    items = data.items;
+    showAnnouncements();
+    important.disabled = false;
   } catch (error) {
     // TODO 6: покажите понятное сообщение об ошибке и добавьте класс error.
+    items = [];
+    important.checked = false;
+    status.textContent = "Не удалось загрузить объявления. Попробуйте обновить ленту.";
+    status.classList.add("error");
     console.error(error);
   } finally {
     reload.disabled = false;
   }
 }
+
+function showAnnouncements() {
+  const visible = important.checked ? items.filter(item => item.category === "Важно") : items;
+
+  // TODO 4: создайте карточки через makeCard и добавьте их в list.
+  list.replaceChildren();
+  visible.forEach(item => list.append(makeCard(item)));
+
+  // TODO 5: обновите count и status (учтите пустой массив).
+  count.textContent = visible.length;
+  status.textContent = visible.length ? "Объявления загружены" : "Объявлений нет";
+}
+
+important.addEventListener("change", showAnnouncements);
 reload.addEventListener("click", loadAnnouncements);
 // TODO 7: загрузите данные при первом открытии страницы.
+loadAnnouncements();
